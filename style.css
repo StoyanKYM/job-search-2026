@@ -245,7 +245,6 @@ a { color: inherit; }
 
 /* ============ Responsive ============ */
 @media (max-width: 900px) {
-  .nav { display: none; }
   .hero { grid-template-columns: 1fr; min-height: 0; }
   .hero__canvas { max-height: 380px; }
   .kpis { grid-template-columns: repeat(2, 1fr); }
@@ -350,3 +349,26 @@ body {
 .hero__canvas { max-height: 440px; }
 .lead { margin-bottom: 0; }
 .section--overview { padding-top: 8px; }
+
+/* ============ Mobile menu (burger) ============ */
+.burger { display: none; }
+@media (max-width: 900px) {
+  .topbar__inner { position: relative; }
+  .burger {
+    display: flex; flex-direction: column; justify-content: center; gap: 4px;
+    width: 40px; height: 40px; margin-left: auto; padding: 0 10px;
+    border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--bg); cursor: pointer;
+  }
+  .burger span { display: block; height: 2px; background: var(--text); border-radius: 2px; transition: transform .2s, opacity .2s; }
+  .burger[aria-expanded="true"] span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+  .burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+  .nav {
+    display: none; position: absolute; top: calc(100% + 8px); right: 24px; left: 24px;
+    flex-direction: column; gap: 2px; margin: 0; padding: 8px;
+    background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-lg);
+    box-shadow: 0 4px 12px rgba(0,0,0,.12);
+  }
+  .nav.is-open { display: flex; }
+  .nav a { padding: 12px; font-size: 15px; border-radius: var(--r-sm); }
+}

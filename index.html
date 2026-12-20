@@ -14,7 +14,10 @@
   <header class="topbar">
     <div class="wrap topbar__inner">
       <a class="brand" href="#top" aria-label="Към началото на страницата">job-search<span class="brand__dot">.</span>2026</a>
-      <nav class="nav">
+      <button class="burger" id="burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="siteNav">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="nav" id="siteNav">
         <a href="#overview">Обзор</a>
         <a href="#split">Разпределение</a>
         <a href="#funnel">Фуния</a>
@@ -420,16 +423,30 @@ async function renderFunnel() {
 }
 
 /* ================= Three.js sphere ================= */
+function hasWebGL() {
+  try {
+    const c = document.createElement('canvas');
+    return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
+  } catch (e) { return false; }
+}
+
 async function initSphere() {
-  let THREE;
-  try { THREE = await import('three'); } catch (e) { console.error('Three.js failed to load', e); return; }
   const host = document.getElementById('sphere');
   if (!host) return;
+  // Без WebGL (изключено хардуерно ускорение, стар драйвер и т.н.) -> 2D версия на сферата
+  if (!hasWebGL()) { console.warn('WebGL не е наличен - 2D сфера'); return initSphere2D(host); }
+  let THREE;
+  try { THREE = await import('three'); } catch (e) { console.error('Three.js failed to load', e); return initSphere2D(host); }
   const scene = new THREE.Scene();
   THREE.ColorManagement.enabled = false;
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
   camera.position.set(0, 0, 6.2);
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
+  catch (e) { console.error('WebGL renderer failed - 2D сфера', e); return initSphere2D(host); }
+  renderer.domElement.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault(); renderer.domElement.remove(); initSphere2D(host);
+  });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   host.appendChild(renderer.domElement);
 
@@ -560,6 +577,78 @@ async function initSphere() {
   return { applyColors };
 }
 
+
+/* ================= 2D fallback sphere (Canvas 2D) ================= */
+function initSphere2D(host) {
+  host.querySelectorAll('canvas').forEach((c) => c.remove());
+  const cv = document.createElement('canvas');
+  host.appendChild(cv);
+  const ctx = cv.getContext('2d');
+  const order = { interview: 0, rejected: 1, noanswer: 2 };
+  const pts = JOBS.slice().sort((a, b) => order[a.cat] - order[b.cat] || a.i - b.i);
+  const N = pts.length, golden = Math.PI * (3 - Math.sqrt(5));
+  const base = pts.map((j, i) => {
+    const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), t = golden * i;
+    return { j, x: Math.cos(t) * r, y, z: Math.sin(t) * r, color: css(CAT[j.cat].varName) };
+  });
+  let W = 0, H = 0, dpr = 1;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = host.clientWidth; H = host.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  }
+  resize();
+  new ResizeObserver(resize).observe(host);
+  let rotY = 0, tiltX = 0, targetX = 0, mx = -1, my = -1, hovered = null;
+  host.addEventListener('pointermove', (e) => {
+    const r = host.getBoundingClientRect();
+    mx = e.clientX - r.left; my = e.clientY - r.top;
+    targetX = ((my / r.height) * 2 - 1) * -0.25;
+    host._cx = e.clientX; host._cy = e.clientY;
+  });
+  host.addEventListener('pointerleave', () => { mx = my = -1; targetX = 0; hovered = null; hideTip(); host.style.cursor = 'default'; });
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last = performance.now();
+  (function loop(now) {
+    requestAnimationFrame(loop);
+    const dt = Math.min((now - last) / 1000, 0.05); last = now;
+    if (!reduce) rotY += dt * 0.12;
+    tiltX += (targetX - tiltX) * 0.05;
+    const R = Math.min(W, H) * 0.36, cx = W / 2, cy = H / 2, cam = 3.5;
+    const cy0 = Math.cos(rotY), sy0 = Math.sin(rotY), cx0 = Math.cos(tiltX + 0.18), sx0 = Math.sin(tiltX + 0.18);
+    const proj = base.map((p) => {
+      let x = p.x * cy0 + p.z * sy0, z = -p.x * sy0 + p.z * cy0, y = p.y;
+      const y2 = y * cx0 - z * sx0, z2 = y * sx0 + z * cx0;
+      const s = cam / (cam - z2);
+      return { p, sx: cx + x * R * s, sy: cy - y2 * R * s, z: z2, s };
+    }).sort((a, b) => a.z - b.z);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    // orbit ring
+    ctx.strokeStyle = css('--text-3'); ctx.globalAlpha = 0.25; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(cx, cy, R * 1.2, R * 0.22, 0, 0, Math.PI * 2); ctx.stroke();
+    let best = null, bestD = 12;
+    for (const q of proj) {
+      const depth = (q.z + 1) / 2; // 0 back .. 1 front
+      const rad = (3.2 + 3.4 * depth) * (q.p === hovered ? 1.8 : 1);
+      ctx.globalAlpha = 0.28 + 0.72 * depth;
+      ctx.fillStyle = q.p.color;
+      ctx.beginPath(); ctx.arc(q.sx, q.sy, rad, 0, Math.PI * 2); ctx.fill();
+      if (mx >= 0 && q.z > -0.1) {
+        const d = Math.hypot(q.sx - mx, q.sy - my);
+        if (d < bestD) { bestD = d; best = q.p; }
+      }
+    }
+    ctx.globalAlpha = 1;
+    if (best) {
+      hovered = best; host.style.cursor = 'pointer';
+      const j = best.j, label = j.cat === 'interview' ? OUTCOME[j.o].label : CAT[j.cat].label;
+      showTip(`<b>#${j.i} · ${esc(j.c)}</b><br>${esc(j.p)}<div class="tt-row">${dot(CAT[j.cat].varName)}${label} · ${fmtDate(j.d)}</div>`, host._cx, host._cy);
+    } else if (hovered) { hovered = null; hideTip(); host.style.cursor = 'default'; }
+  })(last);
+}
+
 /* ================= Reveal & animations ================= */
 function initReveal() {
   const io = new IntersectionObserver((entries) => {
@@ -583,7 +672,23 @@ function initReveal() {
   fills.observe(document.getElementById('timeline'));
 }
 
+/* ================= Mobile menu ================= */
+function initMenu() {
+  const btn = document.getElementById('burger');
+  const nav = document.getElementById('siteNav');
+  const set = (open) => {
+    btn.setAttribute('aria-expanded', open);
+    nav.classList.toggle('is-open', open);
+  };
+  btn.addEventListener('click', (e) => { e.stopPropagation(); set(btn.getAttribute('aria-expanded') !== 'true'); });
+  nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => set(false)));
+  document.addEventListener('click', (e) => { if (!nav.contains(e.target)) set(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+  matchMedia('(min-width: 901px)').addEventListener('change', () => set(false));
+}
+
 /* ================= Boot ================= */
+initMenu();
 renderKpis();
 renderSplit();
 renderMonths();
