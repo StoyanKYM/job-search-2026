@@ -11,6 +11,4 @@ Live: https://stoyankym.github.io/job-search-2026/
 - `data.js`: данните за всички кандидатури (без линкове и лични бележки)
 - `clerk.design.md`: design системата, по която е направен дизайнът (Clerk tokens)
 
-## Технологии
-HTML · CSS · [Three.js](https://threejs.org) (3D сферата в началото) · [Mermaid](https://mermaid.js.org) (фунията)
 
