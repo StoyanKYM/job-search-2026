@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Job Search 2026 · Търсене на работа</title>
+  <meta name="description" content="Обобщение на търсенето на работа през 2026 г. — 215 кандидатури за 166 дни.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="brand" href="#top" aria-label="Към началото на страницата">job-search<span class="brand__dot">.</span>2026</a>
+      <nav class="nav">
+        <a href="#overview">Обзор</a>
+        <a href="#split">Разпределение</a>
+        <a href="#funnel">Фуния</a>
+        <a href="#interviews">Интервюта</a>
+        <a href="#all">Всички</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero wrap" id="top">
+      <div class="hero__text">
+        <p class="eyebrow">26.06.2026 → 08.12.2026</p>
+        <h1>Job Search <span class="muted">2026</span></h1>
+        <p class="lead">
+          166 дни (5 месеца и 13 дни), <strong>215 кандидатури</strong> и 21 интервю процеса в IT —
+          Support, DevOps, IAM, Security и Operations позиции.
+        </p>
+
+      </div>
+      <div class="hero__canvas" id="sphere" role="img" aria-label="3D сфера от 215 точки — по една за всяка кандидатура, оцветени според резултата"></div>
+    </section>
+
+    <!-- KPI -->
+    <section class="wrap section section--overview" id="overview">
+      <h2 class="section__title">Обзор</h2>
+      <div class="kpis" id="kpis"></div>
+    </section>
+
+    <!-- SPLIT -->
+    <section class="wrap section" id="split">
+      <h2 class="section__title">Процентно разпределение</h2>
+      <p class="section__sub">Всяка кандидатура е в точно една група: стигнала до интервю, получила отказ или останала без отговор.</p>
+      <div class="split">
+        <div class="donut-wrap">
+          <svg class="donut" id="donut" viewBox="0 0 200 200" aria-hidden="true"></svg>
+          <div class="donut__center"><span class="donut__num">215</span><span class="donut__lbl">кандидатури</span></div>
+        </div>
+        <div class="split__rows" id="splitRows"></div>
+      </div>
+
+      <div class="card sub-split">
+        <h3>Какво стана с 21-те интервю процеса</h3>
+        <div class="stackbar" id="ivBar" role="img" aria-label="Резултати от интервю процесите"></div>
+        <ul class="stackbar__legend" id="ivLegend"></ul>
+      </div>
+    </section>
+
+    <!-- FUNNEL -->
+    <section class="wrap section" id="funnel">
+      <h2 class="section__title">Фуния</h2>
+      <p class="section__sub">От кандидатура до оферта — колко остават на всеки етап.</p>
+      <div class="card mermaid-card">
+        <div class="funnel" id="funnelMermaid" role="img" aria-label="Фуния: от кандидатура до оферта"></div>
+      </div>
+    </section>
+
+    <!-- TIMELINE -->
+    <section class="wrap section" id="timeline">
+      <h2 class="section__title">Кандидатури по месеци</h2>
+      <p class="section__sub">Посочи стълб, за да видиш детайли.</p>
+      <div class="card">
+        <div class="bars" id="monthBars"></div>
+        <ul class="legend bars-legend">
+          <li><span class="swatch swatch--interview"></span>Интервю процес</li>
+          <li><span class="swatch swatch--rejected"></span>Отказ</li>
+          <li><span class="swatch swatch--noanswer"></span>Без отговор</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- INTERVIEWS -->
+    <section class="wrap section" id="interviews">
+      <h2 class="section__title">Интервю процеси</h2>
+      <p class="section__sub">21 кандидатури в 19 компании, стигнали до покана за интервю или тест.</p>
+      <div class="table-wrap card">
+        <table class="table" id="ivTable">
+          <thead>
+            <tr>
+              <th>Дата</th><th>Компания</th><th>Позиция</th><th>Етап</th><th class="num">Интервюта</th><th>Резултат</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ALL -->
+    <section class="wrap section" id="all">
+      <h2 class="section__title">Всички кандидатури</h2>
+      <div class="toolbar">
+        <input type="search" id="search" placeholder="Търси компания или позиция…" aria-label="Търсене">
+        <div class="chips" id="chips" role="group" aria-label="Филтър по резултат"></div>
+      </div>
+      <p class="count" id="count"></p>
+      <div class="table-wrap card table-wrap--tall">
+        <table class="table" id="allTable">
+          <thead>
+            <tr>
+              <th data-sort="i" class="num sortable">#</th>
+              <th data-sort="d" class="sortable">Дата</th>
+              <th data-sort="c" class="sortable">Компания</th>
+              <th data-sort="p" class="sortable">Позиция</th>
+              <th data-sort="cat" class="sortable">Статус</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="footer-band">
+  <footer class="footer wrap">
+    <p>Данните са от личен дневник на кандидатурите. Линковете към обявите и личните бележки не са включени.</p>
+    <p class="muted">HTML · CSS · Three.js · Mermaid</p>
+  </footer>
+  </div>
+
+  <div class="tooltip" id="tooltip" role="tooltip"></div>
+
+  <script src="data.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "mermaid": "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs"
+      }
+    }
+  </script>
+  <script type="module">
+
+/* ================= Data ================= */
+const JOBS = (window.JOBS || [])
+  .map((j, k) => ({ ...j, k }))
+  .sort((a, b) => a.d.localeCompare(b.d) || a.k - b.k)
+  .map((j, idx) => ({ ...j, i: idx + 1 }));
+
+const CAT = {
+  interview: { label: 'Интервю процес', varName: '--c-interview', desc: 'Покана за интервю или тест' },
+  rejected:  { label: 'Отказ',          varName: '--c-rejected',  desc: 'Отказ без интервю (имейл / HR)' },
+  noanswer:  { label: 'Без отговор',    varName: '--c-noanswer',  desc: 'Никаква обратна връзка' },
+};
+const OUTCOME = {
+  offer:    { label: 'Оферта',               varName: '--c-offer' },
+  rejected: { label: 'Отказ след интервю',   varName: '--c-rejected' },
+  declined: { label: 'Отказах аз',           varName: '--c-declined' },
+  ghosted:  { label: 'Без отговор след интервю', varName: '--c-noanswer' },
+};
+const MONTHS = ['Яну','Фев','Мар','Апр','Май','Юни','Юли','Авг','Сеп','Окт','Ное','Дек'];
+const MONTHS_FULL = ['Януари','Февруари','Март','Април','Май','Юни','Юли','Август','Септември','Октомври','Ноември','Декември'];
+
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const fmtDate = (iso) => { const [y, m, d] = iso.split('-'); return `${d}.${m}.${y}`; };
+const pct = (n, t) => (n / t * 100);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+const total = JOBS.length;
+const by = (key) => JOBS.reduce((acc, j) => { acc[j[key]] = (acc[j[key]] || 0) + 1; return acc; }, {});
+const catCount = by('cat');
+const ivJobs = JOBS.filter((j) => j.cat === 'interview');
+const ivOutcome = ivJobs.reduce((a, j) => { a[j.o] = (a[j.o] || 0) + 1; return a; }, {});
+const ivCompanies = new Set(ivJobs.map((j) => j.c)).size;
+const companies = new Set(JOBS.map((j) => j.c).filter((c) => c !== '—')).size;
+const referrals = JOBS.filter((j) => j.ref).length;
+const fullProcess = ivJobs.filter((j) => j.s === 'Пълен процес').length;
+const talks = ivJobs.reduce((s, j) => s + j.n, 0);
+const responses = total - (catCount.noanswer || 0);
+const days = Math.round((new Date('2026-12-08') - new Date('2026-06-26')) / 864e5) + 1;
+
+/* ================= Tooltip ================= */
+const tip = document.getElementById('tooltip');
+function showTip(html, x, y) { tip.innerHTML = html; tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.classList.add('show'); }
+function hideTip() { tip.classList.remove('show'); }
+const dot = (v) => `<span class="tt-dot" style="background:var(${v})"></span>`;
+
+/* ================= KPIs ================= */
+function renderKpis() {
+  const items = [
+    { n: total, l: 'кандидатури', note: `${companies} различни компании` },
+    { n: days, l: 'дни търсене', note: '≈ 5 месеца и 13 дни' },
+    { n: (total / (days / 7)).toFixed(1), l: 'кандидатури на седмица', note: 'средно' },
+    { n: `${pct(responses, total).toFixed(0)}%`, l: 'получили отговор', note: `${responses} от ${total}` },
+    { n: ivJobs.length, l: 'интервю процеса', note: `в ${ivCompanies} компании` },
+    { n: talks, l: 'интервюта и теста', note: 'HR, технически, тестове' },
+    { n: fullProcess, l: 'пълни процеса', note: 'Flutter · IC Consult' },
+    { n: referrals, l: 'referral-а', note: '1 стигна до интервю' },
+  ];
+  document.getElementById('kpis').innerHTML = items.map((k) => `
+    <div class="card kpi reveal">
+      <div class="kpi__num" data-count="${k.n}">${k.n}</div>
+      <div class="kpi__lbl">${k.l}</div>
+      <div class="kpi__note">${k.note}</div>
+    </div>`).join('');
+}
+
+/* ================= Donut + rows ================= */
+function renderSplit() {
+  const order = ['interview', 'rejected', 'noanswer'];
+  const svg = document.getElementById('donut');
+  const r = 80, C = 2 * Math.PI * r, gap = 2;
+  let offset = 0;
+  svg.innerHTML = `<circle cx="100" cy="100" r="${r}" fill="none" stroke="var(--surface-2)" stroke-width="26"/>` +
+    order.map((c) => {
+      const len = C * (catCount[c] || 0) / total;
+      const seg = `<circle data-cat="${c}" cx="100" cy="100" r="${r}" fill="none" stroke="var(${CAT[c].varName})"
+        stroke-width="26" stroke-dasharray="${Math.max(len - gap, 0)} ${C}" stroke-dashoffset="${-offset}"/>`;
+      offset += len;
+      return seg;
+    }).join('');
+
+  svg.querySelectorAll('circle[data-cat]').forEach((el) => {
+    const c = el.dataset.cat;
+    el.addEventListener('mousemove', (e) => {
+      svg.querySelectorAll('circle[data-cat]').forEach((o) => o.classList.toggle('dim', o !== el));
+      showTip(`<div class="tt-row">${dot(CAT[c].varName)}<b>${CAT[c].label}</b></div>${catCount[c]} кандидатури · ${pct(catCount[c], total).toFixed(1)}%`, e.clientX, e.clientY);
+    });
+    el.addEventListener('mouseleave', () => { svg.querySelectorAll('circle').forEach((o) => o.classList.remove('dim')); hideTip(); });
+  });
+
+  document.getElementById('splitRows').innerHTML = order.map((c) => `
+    <div class="srow">
+      <div class="srow__head">
+        <span class="swatch" style="background:var(${CAT[c].varName})"></span>
+        <span class="srow__name">${CAT[c].label}</span>
+        <span class="srow__pct">${pct(catCount[c], total).toFixed(1)}%</span>
+        <span class="srow__cnt">${catCount[c]} / ${total}</span>
+      </div>
+      <div class="srow__track"><div class="srow__fill" data-w="${pct(catCount[c], total)}" style="background:var(${CAT[c].varName})"></div></div>
+      <div class="srow__desc">${CAT[c].desc}</div>
+    </div>`).join('');
+
+  // Interview outcomes stacked bar
+  const ivOrder = ['offer', 'rejected', 'declined', 'ghosted'];
+  const n = ivJobs.length;
+  document.getElementById('ivBar').innerHTML = ivOrder.filter((o) => ivOutcome[o]).map((o) => `
+    <div class="stackbar__seg" data-o="${o}" style="flex:${ivOutcome[o]};background:var(${OUTCOME[o].varName});${o === 'ghosted' ? 'color:var(--text)' : ''}">${ivOutcome[o]}</div>`).join('');
+  document.getElementById('ivLegend').innerHTML = ivOrder.filter((o) => ivOutcome[o]).map((o) => `
+    <li><span class="swatch" style="background:var(${OUTCOME[o].varName})"></span>${OUTCOME[o].label} <b>${ivOutcome[o]}</b> <span class="muted">(${pct(ivOutcome[o], n).toFixed(0)}%)</span></li>`).join('');
+  document.querySelectorAll('.stackbar__seg').forEach((el) => {
+    const o = el.dataset.o;
+    const names = ivJobs.filter((j) => j.o === o).map((j) => j.c);
+    el.addEventListener('mousemove', (e) => showTip(`<div class="tt-row">${dot(OUTCOME[o].varName)}<b>${OUTCOME[o].label}</b> · ${ivOutcome[o]}</div><span style="white-space:normal;display:block;max-width:280px">${[...new Set(names)].join(', ')}</span>`, e.clientX, e.clientY));
+    el.addEventListener('mouseleave', hideTip);
+  });
+}
+
+/* ================= Month bars ================= */
+function renderMonths() {
+  const months = [5, 6, 7, 8, 9, 10, 11];
+  const data = months.map((m) => {
+    const list = JOBS.filter((j) => +j.d.slice(5, 7) === m + 1);
+    const c = { interview: 0, rejected: 0, noanswer: 0 };
+    list.forEach((j) => c[j.cat]++);
+    return { m, total: list.length, c };
+  });
+  const max = Math.max(...data.map((d) => d.total));
+  const el = document.getElementById('monthBars');
+  el.innerHTML = data.map((d) => `
+    <div class="bar" data-m="${d.m}">
+      <div class="bar__area">
+        <div class="bar__val">${d.total}</div>
+        <div class="bar__stack" data-h="${d.total / max * 100}">
+          ${['interview', 'rejected', 'noanswer'].map((c) => d.c[c] ? `<div class="bar__seg" style="flex:${d.c[c]};background:var(${CAT[c].varName})"></div>` : '').join('')}
+        </div>
+      </div>
+      <div class="bar__lbl">${MONTHS[d.m]}</div>
+    </div>`).join('');
+  el.querySelectorAll('.bar').forEach((b) => {
+    const d = data.find((x) => x.m === +b.dataset.m);
+    b.addEventListener('mousemove', (e) => showTip(
+      `<b>${MONTHS_FULL[d.m]} 2026</b> · ${d.total} кандидатури` +
+      ['interview', 'rejected', 'noanswer'].map((c) => `<div class="tt-row">${dot(CAT[c].varName)}${CAT[c].label}: ${d.c[c]}</div>`).join(''),
+      e.clientX, e.clientY));
+    b.addEventListener('mouseleave', hideTip);
+  });
+}
+function growBars() {
+  document.querySelectorAll('.bar__stack').forEach((st) => { st.style.height = st.dataset.h + '%'; });
+}
+
+/* ================= Tables ================= */
+function pill(j) {
+  if (j.cat === 'interview') {
+    const o = OUTCOME[j.o];
+    return `<span class="pill" style="--dot:var(${o.varName})">${o.label}</span>`;
+  }
+  return `<span class="pill" style="--dot:var(${CAT[j.cat].varName})">${CAT[j.cat].label}</span>`;
+}
+
+function renderInterviews() {
+  const tbody = document.querySelector('#ivTable tbody');
+  tbody.innerHTML = ivJobs.map((j) => `
+    <tr>
+      <td class="date">${fmtDate(j.d)}</td>
+      <td class="co">${esc(j.c)}${j.ref ? '<span class="ref">ref</span>' : ''}</td>
+      <td>${esc(j.p)}</td>
+      <td>${esc(j.s)}</td>
+      <td class="num">${j.n || '—'}</td>
+      <td>${pill(j)}</td>
+    </tr>`).join('');
+}
+
+const state = { q: '', f: 'all', sort: 'i', dir: 'asc' };
+function renderChips() {
+  const chips = [
+    { k: 'all', l: 'Всички', n: total },
+    { k: 'interview', l: CAT.interview.label, n: catCount.interview, v: CAT.interview.varName },
+    { k: 'rejected', l: CAT.rejected.label, n: catCount.rejected, v: CAT.rejected.varName },
+    { k: 'noanswer', l: CAT.noanswer.label, n: catCount.noanswer, v: CAT.noanswer.varName },
+    { k: 'ref', l: 'Referral', n: referrals },
+  ];
+  const wrap = document.getElementById('chips');
+  wrap.innerHTML = chips.map((c) => `<button type="button" class="chip" data-k="${c.k}" aria-pressed="${state.f === c.k}">
+    ${c.v ? `<span class="swatch" style="background:var(${c.v})"></span>` : ''}${c.l} <span class="muted">${c.n}</span></button>`).join('');
+  wrap.querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => { state.f = b.dataset.k; renderChips(); renderAll(); }));
+}
+function renderAll() {
+  const q = state.q.trim().toLowerCase();
+  let rows = JOBS.filter((j) => {
+    if (state.f === 'ref' && !j.ref) return false;
+    if (!['all', 'ref'].includes(state.f) && j.cat !== state.f) return false;
+    return !q || j.c.toLowerCase().includes(q) || j.p.toLowerCase().includes(q);
+  });
+  const k = state.sort, dir = state.dir === 'asc' ? 1 : -1;
+  rows = rows.slice().sort((a, b) => (typeof a[k] === 'number' ? a[k] - b[k] : String(a[k]).localeCompare(String(b[k]), 'bg')) * dir);
+  document.querySelector('#allTable tbody').innerHTML = rows.map((j) => `
+    <tr>
+      <td class="num muted">${j.i}</td>
+      <td class="date">${fmtDate(j.d)}</td>
+      <td class="co">${esc(j.c)}${j.ref ? '<span class="ref">ref</span>' : ''}</td>
+      <td>${esc(j.p)}</td>
+      <td>${pill(j)}</td>
+    </tr>`).join('') || `<tr><td colspan="5" class="muted">Няма резултати</td></tr>`;
+  document.getElementById('count').textContent = `${rows.length} от ${total} кандидатури`;
+  document.querySelectorAll('#allTable th[data-sort]').forEach((th) => {
+    th.dataset.dir = th.dataset.sort === state.sort ? state.dir : '';
+  });
+}
+function bindTable() {
+  document.getElementById('search').addEventListener('input', (e) => { state.q = e.target.value; renderAll(); });
+  document.querySelectorAll('#allTable th[data-sort]').forEach((th) => th.addEventListener('click', () => {
+    const s = th.dataset.sort;
+    state.dir = state.sort === s && state.dir === 'asc' ? 'desc' : 'asc';
+    state.sort = s;
+    renderAll();
+  }));
+}
+
+/* ================= Funnel (Mermaid) ================= */
+function funnelSource() {
+  const flutter = ivJobs.filter((j) => j.s === 'Пълен процес' && j.o === 'rejected').length;
+  const offer = ivOutcome.offer || 0;
+  return `flowchart TD
+  A["${total}<br/>кандидатури"] -->|"−${catCount.noanswer} без отговор"| B["${responses}<br/>отговора"]
+  B -->|"−${catCount.rejected} отказа"| C["${ivJobs.length}<br/>интервю процеса"]
+  C -->|"−${ivJobs.length - fullProcess} отпаднали"| D["${fullProcess}<br/>пълни процеса"]
+  D -->|"−${flutter} отказ"| E["${offer}<br/>оферта"]
+  classDef main fill:#ffffff,stroke:#d9d9de,color:#000000,stroke-width:1px;
+  classDef win fill:#16a34a,stroke:#16a34a,color:#ffffff;
+  class A,B,C,D main
+  class E win`;
+}
+
+function funnelFallback(host) {
+  const steps = [
+    [total, 'кандидатури'], [responses, 'отговора'], [ivJobs.length, 'интервю процеса'],
+    [fullProcess, 'пълни процеса'], [ivOutcome.offer || 0, 'оферта'],
+  ];
+  host.innerHTML = '<div class="funnel-html">' + steps.map(([n, l], i) => `
+    <div class="funnel-html__step${i === steps.length - 1 ? ' is-win' : ''}" style="width:${100 - i * 15}%">
+      <b>${n}</b> ${l}</div>`).join('') + '</div>';
+}
+
+async function renderFunnel() {
+  const host = document.getElementById('funnelMermaid');
+  try {
+    const { default: mermaid } = await import('mermaid');
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'strict',
+      theme: 'base',
+      fontFamily: 'Geist, system-ui, sans-serif',
+      themeVariables: {
+        fontSize: '15px',
+        primaryColor: '#ffffff',
+        primaryTextColor: '#000000',
+        primaryBorderColor: '#d9d9de',
+        lineColor: '#9394a1',
+        textColor: '#5e5f6e',
+        edgeLabelBackground: '#eeeef0',
+      },
+      flowchart: { htmlLabels: false, curve: 'basis', padding: 22, nodeSpacing: 40, rankSpacing: 46, useMaxWidth: true },
+    });
+    const { svg } = await mermaid.render('funnelSvg', funnelSource());
+    host.innerHTML = svg;
+  } catch (e) {
+    console.error('Mermaid funnel failed, using HTML fallback', e);
+    funnelFallback(host);
+  }
+}
+
+/* ================= Three.js sphere ================= */
+async function initSphere() {
+  let THREE;
+  try { THREE = await import('three'); } catch (e) { console.error('Three.js failed to load', e); return; }
+  const host = document.getElementById('sphere');
+  if (!host) return;
+  const scene = new THREE.Scene();
+  THREE.ColorManagement.enabled = false;
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+  camera.position.set(0, 0, 6.2);
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  host.appendChild(renderer.domElement);
+
+  // Points grouped by category so the bands show the proportions
+  const order = { interview: 0, rejected: 1, noanswer: 2 };
+  const pts = JOBS.slice().sort((a, b) => order[a.cat] - order[b.cat] || a.i - b.i);
+  const N = pts.length, R = 1.75;
+  const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), size = new Float32Array(N);
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  pts.forEach((_, i) => {
+    const y = 1 - (i / (N - 1)) * 2;
+    const r = Math.sqrt(1 - y * y);
+    const t = golden * i;
+    pos.set([Math.cos(t) * r * R, y * R, Math.sin(t) * r * R], i * 3);
+    size[i] = 1;
+  });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.setAttribute('scale', new THREE.BufferAttribute(size, 1));
+
+  const mat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { uSize: { value: 15 * renderer.getPixelRatio() } },
+    vertexShader: `
+      attribute vec3 color; attribute float scale; varying vec3 vColor; varying float vDepth;
+      uniform float uSize;
+      void main() {
+        vColor = color;
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vDepth = smoothstep(-8.0, -4.4, mv.z);
+        gl_PointSize = uSize * scale * (6.0 / -mv.z);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      varying vec3 vColor; varying float vDepth;
+      void main() {
+        float d = length(gl_PointCoord - 0.5);
+        if (d > 0.5) discard;
+        float a = smoothstep(0.5, 0.42, d);
+        gl_FragColor = vec4(vColor, a * mix(0.28, 1.0, vDepth));
+      }`,
+  });
+  const points = new THREE.Points(geo, mat);
+  const group = new THREE.Group();
+  group.add(points);
+
+  // faint orbit ring
+  const ringGeo = new THREE.RingGeometry(R * 1.2, R * 1.203, 128);
+  const ringMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.35, side: THREE.DoubleSide });
+  const ring = new THREE.Mesh(ringGeo, ringMat);
+  ring.rotation.x = Math.PI / 2.25;
+  scene.add(ring);
+  scene.add(group);
+  group.rotation.z = 0.18;
+
+  function applyColors() {
+    const c = new THREE.Color();
+    pts.forEach((j, i) => {
+      c.set(css(CAT[j.cat].varName));
+      col.set([c.r, c.g, c.b], i * 3);
+    });
+    geo.attributes.color.needsUpdate = true;
+    ringMat.color.set(css('--text-3'));
+  }
+  applyColors();
+
+  function resize() {
+    const w = host.clientWidth, h = host.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  resize();
+  new ResizeObserver(resize).observe(host);
+
+  // hover
+  const ray = new THREE.Raycaster();
+  ray.params.Points.threshold = 0.07;
+  const mouse = new THREE.Vector2(9, 9);
+  let target = { x: 0, y: 0 }, hovered = -1, mx = 0, my = 0;
+  host.addEventListener('pointermove', (e) => {
+    const r = host.getBoundingClientRect();
+    mouse.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+    mouse.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+    target = { x: mouse.y * 0.25, y: mouse.x * 0.4 };
+    mx = e.clientX; my = e.clientY;
+  });
+  host.addEventListener('pointerleave', () => { mouse.set(9, 9); target = { x: 0, y: 0 }; hideTip(); setHover(-1); });
+  function setHover(i) {
+    if (i === hovered) return;
+    if (hovered >= 0) size[hovered] = 1;
+    hovered = i;
+    if (i >= 0) size[i] = 2.2;
+    geo.attributes.scale.needsUpdate = true;
+    host.style.cursor = i >= 0 ? 'pointer' : 'default';
+  }
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let visible = true;
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(host);
+  const clock = new THREE.Clock();
+  (function loop() {
+    requestAnimationFrame(loop);
+    if (!visible) return;
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (!reduce) points.rotation.y += dt * 0.12;
+    group.rotation.x += (target.x - group.rotation.x) * 0.05;
+    ring.rotation.z += reduce ? 0 : dt * 0.05;
+
+    ray.setFromCamera(mouse, camera);
+    const hits = ray.intersectObject(points);
+    const front = hits.find((h) => {
+      const p = new THREE.Vector3().fromBufferAttribute(geo.attributes.position, h.index).applyMatrix4(points.matrixWorld);
+      return p.z > -0.2;
+    });
+    if (front) {
+      setHover(front.index);
+      const j = pts[front.index];
+      const label = j.cat === 'interview' ? OUTCOME[j.o].label : CAT[j.cat].label;
+      showTip(`<b>#${j.i} · ${esc(j.c)}</b><br>${esc(j.p)}<div class="tt-row">${dot(CAT[j.cat].varName)}${label} · ${fmtDate(j.d)}</div>`, mx, my);
+    } else if (hovered >= 0) { setHover(-1); hideTip(); }
+
+    renderer.render(scene, camera);
+  })();
+
+  return { applyColors };
+}
+
+/* ================= Reveal & animations ================= */
+function initReveal() {
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('in');
+      io.unobserve(e.target);
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.section, .reveal').forEach((el) => { el.classList.add('reveal'); io.observe(el); });
+
+  const fills = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.querySelectorAll('.srow__fill').forEach((f) => { f.style.width = f.dataset.w + '%'; });
+      if (e.target.id === 'timeline') growBars();
+      fills.unobserve(e.target);
+    });
+  }, { threshold: 0.2 });
+  fills.observe(document.getElementById('split'));
+  fills.observe(document.getElementById('timeline'));
+}
+
+/* ================= Boot ================= */
+renderKpis();
+renderSplit();
+renderMonths();
+renderInterviews();
+renderChips();
+renderAll();
+bindTable();
+initReveal();
+initSphere();
+renderFunnel();
+
+  </script>
+</body>
+</html>
